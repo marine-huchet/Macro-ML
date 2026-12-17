@@ -1,0 +1,33 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+
+\title{Project Proposal}
+\author{Eve Samani, Réda Bounechar, Marine Huchet}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Motivation and background}
+In their paper Dual Interpretation of Machine Learning Forecasts (2024), Philippe Goulet Coulombe, Maximilian Göbel and Karin Klieber introduce a new approach to interpreting machine learning forecasts through historical observations. Rather than explaining predictions through the contributions of individual explanatory variables, they show that forecasts can also be expressed as weighted combinations of past observations of the variable being predicted. These weights reveal which historical periods the models consider most relevant to current economic conditions, providing an interpretation in terms of historical analogies.
+
+The authors apply this framework to several U.S. macroeconomic forecasting exercises, focusing in particular on the post-pandemic inflation surge and the Great Recession. Their results highlight how historical analogies can help explain both successful and inaccurate forecasts. For instance, when forecasting inflation in 2020Q3, all models substantially underestimated the actual inflation rate, partly because they placed excessive weight on the Great Recession, a period also characterised by a sharp decline in oil prices. By contrast, the models differed considerably in their predictions for 2021: while some mainly relied on recent low-inflation periods and underestimated the risk of a persistent inflation surge, others increasingly drew parallels with the inflation episodes of the 1970s.
+
+\section{Our contribution}
+
+Our project aims to build on this framework and explore whether the dual interpretation of machine learning forecasts can be used not only to understand predictions, but also to improve their accuracy.
+
+First, we will reproduce and study the authors' empirical approach using their publicly available code. This will involve understanding how the different models are estimated, how historical observation weights are recovered, and how these weights relate to the forecasts produced by the models. We will initially focus on macroeconomic forecasting using the FRED-MD dataset.
+
+Second, we will investigate whether the dual interpretation can help identify situations in which machine learning models produce inaccurate forecasts. In particular, we will examine whether poor predictions are associated with an excessive reliance on certain historical episodes or observations that may not be relevant analogies for the current economic situation.
+
+Building on these findings, we will explore possible ways of improving forecasts by adjusting the weights assigned to historical observations. For example, we could investigate whether reducing the influence of certain observations, or giving more importance to recent economic episodes, improves forecasting performance. We will then compare the original and adjusted forecasts using standard out-of-sample evaluation metrics.
+
+Finally, we will consider extending the analysis to the euro area. This would provide an opportunity to assess whether the authors' approach generalises beyond the US economy and whether its potential forecasting improvements also hold in a different macroeconomic context.
+
+\end{document}
