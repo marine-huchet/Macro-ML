@@ -1,0 +1,126 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[colorlinks=true,
+            linkcolor=blue,
+            urlcolor=blue,
+            citecolor=blue]{hyperref}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mdframed,xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titling}
+\usepackage[a4paper, margin=1.7cm]{geometry}
+
+\usepackage{enumitem}
+\setlist[itemize]{label=--, nosep}
+\setlist[enumerate]{nosep}
+
+\usepackage[backend=biber, style=authoryear, sorting=nyt]{biblatex}
+\IfFileExists{references.bib}{\addbibresource{references.bib}}{}
+
+\title{Project Proposal: Dual Interpretation of Machine Learning Forecasts}
+\author{Eve Samani (\href{mailto:eve.samani@ensae.fr}{eve.samani@ensae.fr}), Réda Bounechar (\href{mailto:reda.bounechar@ensae.fr}{reda.bounechar@ensae.fr}), Marine Huchet (\href{mailto:marine.huchet@ensae.fr}{marine.huchet@ensae.fr})}
+\date{Fall 2026}
+
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyhead[L]{Macroeconomics and Machine Learning}
+    \fancyhead[C]{\IfFileExists{images/logo.png}{\includegraphics[height=0.75cm]{images/logo.png}}{}}
+    \fancyhead[R]{ENSAE, Institut Polytechnique -- \thedate}
+    \fancyfoot[C]{\thepage}
+}
+\pagestyle{plain}
+
+\makeatletter
+\def\@maketitle{%
+  \newpage
+  \null
+  \vspace*{-1.4cm}
+  \begin{center}%
+  \let \footnote \thanks
+    {\LARGE \@title \par}%
+    \vskip 1em%
+  \end{center}%
+  \par
+  \vskip 1em}
+\makeatother
+
+% Reusable framed box (left bar)
+\newenvironment{notebox}[1][gray!70]{%
+  \begin{mdframed}[
+    leftline=true,
+    linecolor=#1,
+    linewidth=1.5pt,
+    innerleftmargin=8pt,
+    innerrightmargin=8pt,
+    innertopmargin=8pt,
+    innerbottommargin=8pt,
+    skipabove=10pt,
+    skipbelow=12pt
+  ]\small}{\end{mdframed}}
+
+\begin{document}
+
+\maketitle
+
+\noindent\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.78\textwidth}}
+    Authors & \textbf{\theauthor}\\
+    Course & Macroeconomics and Machine Learning (Prof. Anna Simoni) \\
+    Date & ENSAE, \textbf{\thedate}\\
+    GitHub repository & \href{https://github.com/marine-huchet/Macro-ML.git}{https://github.com/marine-huchet/Macro-ML.git}
+\end{tabular}
+
+\begin{notebox}
+\textbf{Summary.} We study the dual interpretation of machine learning forecasts proposed by \textcite{goulet2025dual}, which expresses forecasts as weighted combinations of past observations of the target variable. After reproducing their empirical approach on US inflation, we investigate whether this interpretation is \emph{actionable}: can the historical weights (i) help identify situations in which models produce inaccurate forecasts and (ii) be adjusted to improve out-of-sample accuracy, compared with standard time-series alternatives? We will also consider extending the analysis to the euro area.
+\end{notebox}
+
+%=====================================================================
+\section{Motivation and Background}
+%=====================================================================
+
+In \emph{Dual Interpretation of Machine Learning Forecasts}, \textcite{goulet2025dual} introduce a new approach to interpreting machine learning forecasts through historical observations. Rather than explaining predictions through the contributions of individual explanatory variables, as Shapley values do, they show that forecasts from ridge, kernel ridge, random forests, boosting and (approximately) neural networks can be written as
+\begin{equation*}
+    \hat y_{T+h} = \sum_{t=1}^{N} w_t(x_T)\, y_{t+h},
+\end{equation*}
+where $w_t$ measures how similar period $t$ is to today, as perceived by the model. Unlike an AR model, the weights cover the whole sample and change at every forecast date. They reveal which historical periods the models consider most relevant to current economic conditions, and are summarised by diagnostics such as concentration, short position (negative weights), leverage and turnover.
+
+The authors apply this framework to several US macroeconomic forecasting exercises, focusing in particular on the post-pandemic inflation surge and the Great Recession. When forecasting inflation in 2020Q3, all models substantially underestimated the actual inflation rate, partly because they placed excessive weight on the Great Recession. In 2021, models differed considerably: some relied on recent low-inflation periods, while others increasingly drew parallels with the inflation episodes of the 1970s.
+
+The paper uses the weights to explain forecasts, not to change them. The authors note that removing implausible contributions would have improved the 2020 forecasts and call for a ``more proactive'' use of the weights, but compute no corrected forecast. They also argue that flexible models should leave little room for such corrections. We test which view holds.
+
+\begin{notebox}
+\textbf{Research question.} Can the dual interpretation of machine learning forecasts be used not only to understand predictions, but also to detect unreliable forecasts and improve their accuracy?
+\end{notebox}
+
+%=====================================================================
+\section{Our Contribution}
+%=====================================================================
+
+\paragraph{Replication.} Using the authors' publicly available R code, we forecast US inflation with ridge, random forests and boosting, using FRED-QD as in the paper and FRED-MD as in class. AR, factor-augmented AR and lasso serve as benchmarks. We recover the weights and diagnostics, and check that we obtain the authors' main findings for 2020--2024.
+
+\paragraph{Diagnosing forecast failures.} We examine whether poor predictions are associated with an excessive reliance on certain historical episodes, by relating absolute forecast errors to the diagnostics (concentration, negative weights, leverage, age of the most heavily weighted episodes).
+
+\paragraph{Improving forecasts.} We adjust the weights with simple real-time rules: (i) remove negative weights and rescale, (ii) cap the weight of any single episode, (iii) give more importance to recent episodes. Since (iii) resembles rolling-window estimation and (i) nearest-neighbour forecasting, we compare adjusted forecasts both with the original ones and with these time-series alternatives, using RMSE, over the full sample and over 2020--2024.
+
+\paragraph{Primal versus dual interpretation.} At key dates (2020Q3, 2021, 2022Q2), we compare Shapley values aggregated by variable group (``which variables'') with the dual weights (``which episodes''), a comparison the paper does not report.
+
+\paragraph{Extension to the euro area.} If time allows, we repeat the analysis on euro area HICP inflation, to assess whether the approach and its potential improvements generalise beyond the US. Two publicly available datasets could be used:
+\begin{itemize}
+    \item \textbf{EA-MD-QD} \parencite{barigozzi2024ea}: FRED-MD-style panel from 2000 onwards (\href{https://arxiv.org/abs/2410.05082}{paper}, \href{https://zenodo.org/records/18431796}{data});
+    \item \textbf{Area-Wide Model Database} : fewer variables, longer history (\href{https://eabcn.org/data/data-sources}{EABCN}).
+\end{itemize}
+
+\paragraph{Fit with the course.} Penalised regressions, trees, boosting and explainable ML (Part II); ridge and lasso from class as benchmarks; macroeconomic interpretation of which past episodes (1970s, Great Financial Crisis, 2010s) drive post-Covid inflation forecasts.
+
+\IfFileExists{references.bib}{\printbibliography}{}
+
+\end{document}
